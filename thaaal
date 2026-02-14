@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Proposal</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+color:white;
+text-align:center;
+overflow:hidden;
+
+/* REAL BACKGROUND IMAGE */
+background-image:url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+
+/* Dark overlay for readability */
+.overlay{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+z-index:0;
+}
+
+.screen{
+display:none;
+position:absolute;
+width:100%;
+height:100%;
+top:0;
+left:0;
+padding-top:80px;
+z-index:1;
+}
+
+.active{
+display:block;
+}
+
+h1{
+font-size:28px;
+text-shadow:0 0 20px #fff;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;
+border-radius:30px;
+background:gold;
+color:black;
+cursor:pointer;
+margin-top:20px;
+font-weight:bold;
+}
+
+.star,.heart{
+position:absolute;
+font-size:35px;
+cursor:pointer;
+}
+
+input{
+padding:10px;
+border-radius:20px;
+border:none;
+font-size:16px;
+text-align:center;
+}
+
+#ringBox{
+font-size:90px;
+cursor:pointer;
+}
+
+#ring{
+font-size:100px;
+display:none;
+animation:pop 1s forwards;
+}
+
+@keyframes pop{
+0%{transform:scale(0);}
+100%{transform:scale(1.3);}
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+pointer-events:none;
+z-index:2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+<canvas id="fireworks"></canvas>
+
+<!-- SCREEN 1 -->
+<div id="screen1" class="screen active">
+<h1>Welcome Princess Tharifa Nadheera 👑</h1>
+<h2>Complete all love challenges 💖</h2>
+<button onclick="next(2)">Start</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen2" class="screen">
+<h1>Touch 5 Stars ⭐</h1>
+<p id="starCount">0 / 5</p>
+</div>
+
+<!-- SCREEN 3 -->
+<div id="screen3" class="screen">
+<h1>Catch 5 Hearts ❤️</h1>
+<p id="heartCount">0 / 5</p>
+</div>
+
+<!-- SCREEN 4 -->
+<div id="screen4" class="screen">
+<h1>Flappy Love Bird 🐦</h1>
+<p>Reach 25 taps</p>
+<p id="flapScore">Score: 0</p>
+<button onclick="flap()">Tap</button>
+</div>
+
+<!-- SCREEN 5 -->
+<div id="screen5" class="screen">
+<h1>Answer My Love Questions 💕</h1>
+<p id="question"></p>
+<input id="answer">
+<br>
+<button onclick="checkAnswer()">Submit</button>
+<p id="chances"></p>
+</div>
+
+<!-- SCREEN 6 -->
+<div id="screen6" class="screen">
+<h1>You Completed Everything 💖</h1>
+<h2>Tap the box to open your surprise 🎁</h2>
+<div id="ringBox" onclick="openRing()">🎁</div>
+<div id="ring">💍</div>
+</div>
+
+<script>
+
+let current=1;
+let starScore=0;
+let heartScore=0;
+let flapScore=0;
+let qIndex=0;
+let chances=3;
+
+const questions=[
+{q:"When I proposed you?",a:"july 23"},
+{q:"What is my favourite word I like to be called?",a:"ennaga"},
+{q:"What you want to say to him right now shortly?",a:null}
+];
+
+function next(n){
+document.getElementById("screen"+current).classList.remove("active");
+current=n;
+document.getElementById("screen"+current).classList.add("active");
+
+if(n==2) createStars();
+if(n==3) createHearts();
+if(n==5) showQuestion();
+}
+
+function createStars(){
+for(let i=0;i<5;i++){
+let s=document.createElement("div");
+s.className="star";
+s.innerHTML="⭐";
+s.style.left=20+Math.random()*60+"%";
+s.style.top=20+Math.random()*60+"%";
+s.onclick=function(){
+starScore++;
+s.remove();
+document.getElementById("starCount").innerText=starScore+" / 5";
+if(starScore==5) next(3);
+};
+document.body.appendChild(s);
+}
+}
+
+function createHearts(){
+for(let i=0;i<5;i++){
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=20+Math.random()*60+"%";
+h.style.top=20+Math.random()*60+"%";
+h.onclick=function(){
+heartScore++;
+h.remove();
+document.getElementById("heartCount").innerText=heartScore+" / 5";
+if(heartScore==5) next(4);
+};
+document.body.appendChild(h);
+}
+}
+
+function flap(){
+flapScore++;
+document.getElementById("flapScore").innerText="Score: "+flapScore;
+if(flapScore==25) next(5);
+}
+
+function showQuestion(){
+document.getElementById("question").innerText=questions[qIndex].q;
+document.getElementById("chances").innerText="Chances left: "+chances;
+}
+
+function checkAnswer(){
+let user=document.getElementById("answer").value.toLowerCase();
+
+if(questions[qIndex].a==null){
+next(6);
+return;
+}
+
+if(user==questions[qIndex].a){
+qIndex++;
+chances=3;
+if(qIndex<questions.length){
+showQuestion();
+}else{
+next(6);
+}
+}else{
+chances--;
+if(chances==0){
+location.reload();
+}else{
+document.getElementById("chances").innerText="Wrong! Chances left: "+chances;
+}
+}
+}
+
+function openRing(){
+document.getElementById("ring").style.display="block";
+fireworks();
+}
+
+function fireworks(){
+let canvas=document.getElementById("fireworks");
+let ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+for(let i=0;i<200;i++){
+ctx.fillStyle="hsl("+Math.random()*360+",100%,50%)";
+ctx.beginPath();
+ctx.arc(Math.random()*canvas.width,Math.random()*canvas.height,3,0,2*Math.PI);
+ctx.fill();
+}
+}
+
+</script>
+
+</body>
+</html>
